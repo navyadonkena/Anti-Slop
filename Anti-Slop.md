@@ -801,19 +801,3 @@ Writing shouldn't become an exercise in following another set of rules. There sh
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
