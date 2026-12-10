@@ -40,12 +40,13 @@ It tracks two kinds of patterns: those common across models such as Claude, GPT 
 
 ## Anti-Slop Checker
 
-[`tool/`](tool/) contains a checker that runs in the browser. Paste your writing and it returns:
+[`tool/`](tool/) contains a checker that runs in the browser. Paste your writing and it gives you five tabs:
 
-- an AI pattern score from 0 to 100
-- a heatmap that shades each sentence by how many patterns it matches
-- a Patterns view that underlines the exact matched words
-- a list of the patterns found, with matches and the library's own guidance for each
+- **Check:** paste text and run the analysis.
+- **Heatmap:** your text shaded by sentence, with an AI pattern score from 0 to 100. Hover a highlighted sentence to see the matched library patterns, the library's explanation and its editing question.
+- **Dashboard:** rings and charts for the score, share of sentences flagged, share of text inside patterns, a per-pattern breakdown by percentage, match strength, sentence heat and heat by paragraph.
+- **Patterns:** each pattern found, with its matches and the library's guidance.
+- **Library:** the full Anti-Slop library, searchable, with a marker on patterns found in your text.
 
 The checker reads `Anti-Slop Library.md` when the page loads. Pattern names, descriptions, guidance, phrase lists, vocabulary lists, opener lists and the sentence-length limit all come from that file, so editing the library changes what the tool looks for. Structures the library describes in prose (repeated openers, triads, passive voice and similar) are checked by rules in `tool/engine.js`. The page's "How detection works" panel lists the limits. Text is analysed in the browser and is not sent anywhere.
 
