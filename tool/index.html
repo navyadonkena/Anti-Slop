@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-Slop Checker</title>
+<meta name="description" content="Paste your writing and see which AI writing patterns from the Anti-Slop library it contains.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Anti-Slop Checker</h1>
+    <p class="lede">Paste your writing. The checker scans it against the patterns in the Anti-Slop library, gives it an AI-pattern score, and shows where each pattern appears.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h" class="sr-only">Your text</h2>
+    <label for="input" class="field-label">Paste your text</label>
+    <textarea id="input" rows="10" spellcheck="false" placeholder="Paste an article, post, email or any other draft here."></textarea>
+    <div class="row">
+      <button id="analyze" class="btn primary" type="button">Find AI patterns</button>
+      <button id="sample" class="btn" type="button">Try a sample</button>
+      <button id="clear" class="btn ghost" type="button">Clear</button>
+      <span id="count" class="muted" aria-live="polite"></span>
+    </div>
+    <p id="status" class="muted" role="status"></p>
+  </section>
+
+  <section id="results" hidden>
+    <div class="score-row">
+      <div class="card score-card" aria-live="polite">
+        <div class="score-label">AI pattern score</div>
+        <div class="score-line"><span id="score" class="score-num">0</span><span class="score-of">/ 100</span></div>
+        <div id="score-word" class="score-word"></div>
+        <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill"></div></div>
+        <p id="score-detail" class="muted small"></p>
+      </div>
+      <div class="card note-card">
+        <h3>How to read this</h3>
+        <p class="small">The score measures how densely your text matches patterns documented in the Anti-Slop library. It is a signal for editing, not a verdict on who or what wrote the text. The library itself notes that many of these patterns also appear in human writing.</p>
+        <p class="small"><button id="how" class="link" type="button">How detection works</button></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="view-head">
+        <h2>Your text</h2>
+        <div class="seg-control" role="tablist" aria-label="View">
+          <button id="tab-heat" role="tab" aria-selected="true" class="on" type="button">Heatmap</button>
+          <button id="tab-pat" role="tab" aria-selected="false" type="button">Patterns</button>
+        </div>
+      </div>
+      <div class="strip-wrap">
+        <div id="strip" class="strip" aria-label="Heat by sentence, in reading order. Select a block to jump to that sentence."></div>
+        <div class="legend" id="legend" aria-hidden="true"></div>
+      </div>
+      <div id="doc" class="doc view-heat" tabindex="0"></div>
+    </div>
+
+    <div class="card">
+      <div class="view-head">
+        <h2>Patterns found</h2>
+        <button id="clear-sel" class="btn ghost small-btn" type="button" hidden>Show all</button>
+      </div>
+      <div id="findings"></div>
+    </div>
+  </section>
+
+  <dialog id="how-dialog">
+    <form method="dialog">
+      <h3>How detection works</h3>
+      <div id="how-body" class="small"></div>
+      <div class="row"><button class="btn primary" value="close">Close</button></div>
+    </form>
+  </dialog>
+</main>
+
+<footer class="wrap foot muted small">
+  <span id="lib-info"></span>
+</footer>
+
+<script src="library-data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

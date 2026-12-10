@@ -6,11 +6,11 @@ Language models trained on very different texts still produce prose that sounds 
 
 ## Read the library
 
-The full library is in [anti-slop-library.md](anti-slop-library.md).
+The full library is in [Anti-Slop Library.md](Anti-Slop%20Library.md).
 
 ## What it covers
 
-The library has 18 patterns:
+The library currently has 23 patterns:
 
 1. Contrastive parallelism / mirrored contrast
 2. Teaser sentences / delayed context
@@ -30,10 +30,28 @@ The library has 18 patterns:
 16. Conditional negation
 17. Incomplete sentence constructions
 18. Passive voice and third-person detachment
+19. Dramatic disclaimers
+20. Conclusions, outros, endings
+21. LLM leftovers and context bleeding
+22. Mannered prose
+23. Postpositive modifiers
 
 It tracks two kinds of patterns: those common across models such as Claude, GPT and Gemini, and those tied to a specific model or version.
 
-## How to use it
+## Anti-Slop Checker
+
+[`tool/`](tool/) contains a checker that runs in the browser. Paste your writing and it returns:
+
+- an AI pattern score from 0 to 100
+- a heatmap that shades each sentence by how many patterns it matches
+- a Patterns view that underlines the exact matched words
+- a list of the patterns found, with matches and the library's own guidance for each
+
+The checker reads `Anti-Slop Library.md` when the page loads. Pattern names, descriptions, guidance, phrase lists, vocabulary lists, opener lists and the sentence-length limit all come from that file, so editing the library changes what the tool looks for. Structures the library describes in prose (repeated openers, triads, passive voice and similar) are checked by rules in `tool/engine.js`. The page's "How detection works" panel lists the limits. Text is analysed in the browser and is not sent anywhere.
+
+To run it, open `tool/index.html`. To publish it, turn on GitHub Pages for the repository and open `/tool/`. If you open the page straight from disk, run `node tool/sync-library.mjs` after editing the library to refresh the bundled copy. `node tool/selftest.js` runs a basic check.
+
+## How to use the library
 
 - Use it to recognise patterns. Don't use it as a list of banned phrases.
 - The examples are illustrative. Models can swap in new wording and keep the same underlying construction, so filtering exact phrases won't remove a pattern.
