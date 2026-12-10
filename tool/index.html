@@ -8,79 +8,143 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <h1>Anti-Slop Checker</h1>
-    <p class="lede">Paste your writing. The checker scans it against the patterns in the Anti-Slop library, gives it an AI-pattern score, and shows where each pattern appears.</p>
-  </div>
-</header>
 
-<main class="wrap">
-  <section class="card" aria-labelledby="in-h">
-    <h2 id="in-h" class="sr-only">Your text</h2>
-    <label for="input" class="field-label">Paste your text</label>
-    <textarea id="input" rows="10" spellcheck="false" placeholder="Paste an article, post, email or any other draft here."></textarea>
-    <div class="row">
-      <button id="analyze" class="btn primary" type="button">Find AI patterns</button>
-      <button id="sample" class="btn" type="button">Try a sample</button>
-      <button id="clear" class="btn ghost" type="button">Clear</button>
-      <span id="count" class="muted" aria-live="polite"></span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></symbol>
+    <symbol id="i-heat" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="url(#g-brand)"/>
+        <rect x="6" y="8" width="20" height="4" rx="2" fill="#fde68a"/>
+        <rect x="6" y="14" width="14" height="4" rx="2" fill="#fdba74"/>
+        <rect x="6" y="20" width="18" height="4" rx="2" fill="#fca5a5"/>
+      </svg>
+      <div><div class="brand-name">Anti-Slop</div><div class="brand-sub">Pattern checker</div></div>
     </div>
-    <p id="status" class="muted" role="status"></p>
-  </section>
-
-  <section id="results" hidden>
-    <div class="score-row">
-      <div class="card score-card" aria-live="polite">
-        <div class="score-label">AI pattern score</div>
-        <div class="score-line"><span id="score" class="score-num">0</span><span class="score-of">/ 100</span></div>
-        <div id="score-word" class="score-word"></div>
-        <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill"></div></div>
-        <p id="score-detail" class="muted small"></p>
-      </div>
-      <div class="card note-card">
-        <h3>How to read this</h3>
-        <p class="small">The score measures how densely your text matches patterns documented in the Anti-Slop library. It is a signal for editing, not a verdict on who or what wrote the text. The library itself notes that many of these patterns also appear in human writing.</p>
-        <p class="small"><button id="how" class="link" type="button">How detection works</button></p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="view-head">
-        <h2>Your text</h2>
-        <div class="seg-control" role="tablist" aria-label="View">
-          <button id="tab-heat" role="tab" aria-selected="true" class="on" type="button">Heatmap</button>
-          <button id="tab-pat" role="tab" aria-selected="false" type="button">Patterns</button>
+    <nav id="nav" aria-label="Sections">
+      <button class="nav-item" data-tab="check"><svg class="ic"><use href="#i-edit"/></svg><span>Check</span></button>
+      <button class="nav-item" data-tab="heatmap" disabled><svg class="ic"><use href="#i-heat"/></svg><span>Heatmap</span></button>
+      <button class="nav-item" data-tab="dashboard" disabled><svg class="ic"><use href="#i-chart"/></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-tab="patterns" disabled><svg class="ic"><use href="#i-list"/></svg><span>Patterns</span></button>
+      <button class="nav-item" data-tab="library"><svg class="ic"><use href="#i-book"/></svg><span>Library</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="lib-card">
+        <div class="lib-dot"></div>
+        <div>
+          <div class="lib-title" id="lib-title">Loading library…</div>
+          <div class="lib-sub" id="lib-sub"></div>
         </div>
       </div>
-      <div class="strip-wrap">
-        <div id="strip" class="strip" aria-label="Heat by sentence, in reading order. Select a block to jump to that sentence."></div>
-        <div class="legend" id="legend" aria-hidden="true"></div>
-      </div>
-      <div id="doc" class="doc view-heat" tabindex="0"></div>
+      <button id="how" class="side-link" type="button"><svg class="ic sm"><use href="#i-info"/></svg>How detection works</button>
     </div>
+  </aside>
 
-    <div class="card">
-      <div class="view-head">
-        <h2>Patterns found</h2>
-        <button id="clear-sel" class="btn ghost small-btn" type="button" hidden>Show all</button>
+  <div class="main">
+    <header class="topbar">
+      <h1 id="page-title">Check</h1>
+      <div class="top-right">
+        <div id="top-chip" class="top-chip" hidden></div>
+        <button id="edit-text" class="btn" type="button" hidden>Edit text</button>
       </div>
+    </header>
+
+    <!-- CHECK -->
+    <section id="tab-check" class="tab" aria-labelledby="page-title">
+      <div class="hero">
+        <h2>Find the AI writing patterns in your text</h2>
+        <p>Paste a draft. The checker compares it against the Anti-Slop library, scores it, and shows where each pattern appears.</p>
+      </div>
+      <div class="editor card">
+        <label for="input" class="sr-only">Paste your text</label>
+        <textarea id="input" spellcheck="false" placeholder="Paste an article, post, email or any other draft here."></textarea>
+        <div class="editor-bar">
+          <div class="editor-left">
+            <button id="paste" class="btn ghost" type="button"><svg class="ic sm"><use href="#i-clip"/></svg>Paste</button>
+            <button id="sample" class="btn ghost" type="button">Try a sample</button>
+            <button id="clear" class="btn ghost" type="button">Clear</button>
+          </div>
+          <div class="editor-right">
+            <span id="count" class="muted small"></span>
+            <button id="analyze" class="btn primary lg" type="button">Find AI patterns</button>
+          </div>
+        </div>
+      </div>
+      <p id="status" class="muted small" role="status"></p>
+      <ul class="chips-row">
+        <li><svg class="ic sm"><use href="#i-check"/></svg>Score from 0 to 100</li>
+        <li><svg class="ic sm"><use href="#i-check"/></svg>Sentence-level heatmap</li>
+        <li><svg class="ic sm"><use href="#i-check"/></svg>Pattern dashboard</li>
+        <li><svg class="ic sm"><use href="#i-check"/></svg>Runs in your browser, nothing is uploaded</li>
+      </ul>
+    </section>
+
+    <!-- HEATMAP -->
+    <section id="tab-heatmap" class="tab" hidden>
+      <div class="split">
+        <div class="card doc-card">
+          <div class="card-head">
+            <div class="seg-control" role="group" aria-label="Highlight style">
+              <button id="v-heat" class="on" type="button">Heatmap</button>
+              <button id="v-pat" type="button">Patterns</button>
+            </div>
+            <div class="legend" id="legend" aria-hidden="true"></div>
+            <button id="clear-sel" class="btn ghost sm" type="button" hidden>Show all patterns</button>
+          </div>
+          <div id="strip" class="strip" aria-label="Heat by sentence in reading order. Select a block to jump to that sentence."></div>
+          <div id="doc" class="doc view-heat" tabindex="0"></div>
+          <p class="hint small muted">Hover a highlighted sentence to see the pattern and the library's explanation. Tap to pin it on touch screens.</p>
+        </div>
+        <aside class="card panel" id="panel"></aside>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab" hidden><div id="dash"></div></section>
+
+    <!-- PATTERNS -->
+    <section id="tab-patterns" class="tab" hidden>
       <div id="findings"></div>
-    </div>
-  </section>
+    </section>
 
-  <dialog id="how-dialog">
-    <form method="dialog">
-      <h3>How detection works</h3>
-      <div id="how-body" class="small"></div>
-      <div class="row"><button class="btn primary" value="close">Close</button></div>
-    </form>
-  </dialog>
-</main>
+    <!-- LIBRARY -->
+    <section id="tab-library" class="tab" hidden>
+      <div class="card lib-head">
+        <div>
+          <h2>The Anti-Slop library</h2>
+          <p class="muted" id="lib-intro"></p>
+        </div>
+        <label class="search"><span class="sr-only">Search patterns</span><input id="lib-search" type="search" placeholder="Search patterns"></label>
+      </div>
+      <div id="lib-list"></div>
+    </section>
+  </div>
+</div>
 
-<footer class="wrap foot muted small">
-  <span id="lib-info"></span>
-</footer>
+<div id="pop" class="pop" role="tooltip" hidden></div>
+
+<dialog id="how-dialog">
+  <form method="dialog">
+    <h3>How detection works</h3>
+    <div id="how-body" class="small"></div>
+    <div class="row"><button class="btn primary" value="close">Close</button></div>
+  </form>
+</dialog>
 
 <script src="library-data.js"></script>
 <script src="engine.js"></script>

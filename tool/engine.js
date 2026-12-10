@@ -46,8 +46,9 @@
   function parseSection(lines) {
     var sec = {
       description: [], guidance: [], alsoKnownAs: '',
-      tables: [], bullets: [], labelled: {}, headings: []
+      tables: [], bullets: [], labelled: {}, headings: [], subs: []
     };
+    var curSub = null;
     var heading = '';
     var lastLabel = '';
     var pendingLabel = null;
@@ -58,7 +59,11 @@
       if (!line) { i++; continue; }
 
       var h = line.match(/^#{1,6}\s*(.+)$/);
-      if (h) { heading = clean(h[1]); sec.headings.push(heading); pendingLabel = null; i++; continue; }
+      if (h) {
+        heading = clean(h[1]); sec.headings.push(heading); pendingLabel = null;
+        curSub = { heading: heading, paras: [] }; sec.subs.push(curSub);
+        i++; continue;
+      }
 
       if (line.charAt(0) === '|') {
         var tbl = { label: lastLabel, heading: heading, headers: null, rows: [] };
@@ -93,6 +98,7 @@
       var aka = plain.match(/^Also known as:\s*(.+)$/i);
       if (aka) { sec.alsoKnownAs = aka[1]; i++; continue; }
       if (pendingLabel) { sec.labelled[pendingLabel] = plain; pendingLabel = null; }
+      if (curSub && curSub.paras.length < 2) curSub.paras.push(plain);
       if (/editorial (guidance|guidelines|suggestion)/i.test(heading) && !/^\*/.test(line)) sec.guidance.push(plain);
       if (!sec.tables.length && !sec.bullets.length && !/^#|^\|/.test(line) && sec.description.length < 3) sec.description.push(plain);
       i++;
@@ -695,8 +701,13 @@
       var ws = c.items.map(function (i) { return i.w; }).sort(function (a, b) { return b - a; });
       var eff = ws[0] + 0.25 * ws.slice(1).reduce(function (a, b) { return a + b; }, 0);
       c.items.forEach(function (i) { i.eff = i.w * (eff / c.items.reduce(function (a, b) { return a + b.w; }, 0)); });
-      var si = c.items[0].sentence;
-      if (si >= 0) heat[si] += eff;
+      // a match spanning several sentences (a sentence triad, length monotony) shades each of them
+      var first = c.items[0].sentence;
+      var lastIdx = sentenceAt(Math.max(c.start, c.end - 1));
+      if (first >= 0) {
+        var span = Math.max(1, lastIdx - first + 1);
+        for (var q2 = first; q2 < first + span && q2 < heat.length; q2++) heat[q2] += eff / span;
+      }
     });
     var CAP = 3;
     var heatCapped = heat.map(function (h) { return Math.min(h, CAP); });
